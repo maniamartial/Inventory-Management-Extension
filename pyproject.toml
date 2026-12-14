@@ -8,9 +8,16 @@ requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
-    # "frappe~=15.0.0" # Installed and managed by bench.
+    # "frappe~=16.0.0" # Installed and managed by bench.
     "python-barcode ==0.15.1"
 ]
+
+# Bench checks these when installing the app on a site (`bench install-app`) and refuses a site
+# whose frappe/erpnext falls outside the range. The app is written against v16's desk (the apps
+# screen, the `Desktop Icon` grid and the toolbar form scripts), and it extends ERPNext doctypes.
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0,<17.0.0"
+erpnext = ">=16.0.0,<17.0.0"
 
 [build-system]
 requires = ["flit_core >=3.4,<4"]

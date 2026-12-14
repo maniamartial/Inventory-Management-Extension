@@ -4,3 +4,7 @@
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
+
+# The shipped workspace and sidebar exist by now, so an older site's icon row can be repointed at
+# it and written into the Desktop Layout rows its users saved before the app was installed.
+inventory_management_extension.patches.v1_0.add_desktop_icon_to_saved_layouts
