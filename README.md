@@ -5,6 +5,43 @@
 
 ----------
 
+## 🛠 Requirements
+
+| Component | Version |
+|-----------|---------|
+| Frappe Framework | v16 (`>=16.0.0,<17.0.0`) |
+| ERPNext | v16 (`>=16.0.0,<17.0.0`) |
+| Python | 3.14 |
+| Node | >= 24 |
+| MariaDB | >= 10.6 |
+
+The app declares `required_apps = ["erpnext"]` in `hooks.py`, so install ERPNext on the site
+before installing this app:
+
+```bash
+bench get-app erpnext --branch version-16
+bench get-app inventory_management_extension /path/to/inventory_management_extension
+bench --site <site> install-app erpnext
+bench --site <site> install-app inventory_management_extension
+bench build --app inventory_management_extension
+```
+
+### About the app tile
+
+The app ships a green logistics mark and shows it everywhere the desk asks for the app's logo:
+
+- `app_logo_url` / `add_to_apps_screen` in `hooks.py` paint the tile on the v16 **Apps** screen
+  (the tile opens `/desk/batch-barcode-tracker`).
+- `public/icons/desktop_icons/{solid,subtle}/inventory_management_extension.svg` are the marks the
+  legacy **Desktop Icons** grid reads for an app icon.
+- `setup/desktop_icon.py` (wired to `after_install` and `after_migrate`) creates or repairs the
+  site's `Desktop Icon` row so a `Desktop Icons`-mode site shows the same tile. It is a no-op on an
+  `Apps`-mode site, which stores no icon rows at all. The row is appended after the app icons
+  already on the grid, and a row that already holds the app's title is adopted rather than
+  duplicated.
+
+----------
+
 ## 🧩 Key Features
 
 -   Barcode generation for incoming and manufactured stock.
