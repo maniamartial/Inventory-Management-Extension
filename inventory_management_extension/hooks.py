@@ -5,21 +5,33 @@ app_description = "Inventory Management Extension"
 app_email = "jomondi@nei-ltd.com"
 app_license = "agpl-3.0"
 
+# The app's own mark: a green tile carrying the logistics (hand truck) icon. Shipping it with the
+# app, rather than leaving a site to upload one, is what makes every site show the same tile.
+app_logo_url = "/assets/inventory_management_extension/icons/inventory_management_extension.svg"
+
 # Apps
 # -----------------
 
-# required_apps = []
+# The app hooks into ERPNext's stock documents (Purchase Receipt, Stock Entry, Pick List,
+# Subcontracting Receipt, Delivery Note) and links to its Item, Batch and Warehouse doctypes, so
+# ERPNext has to be installed first.
+required_apps = ["erpnext"]
 
-# Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "inventory_management_extension",
-# 		"logo": "/assets/inventory_management_extension/logo.png",
-# 		"title": "Inventory Management Extension",
-# 		"route": "/inventory_management_extension",
-# 		"has_permission": "inventory_management_extension.api.permission.has_app_permission"
-# 	}
-# ]
+# Each item in the list will be shown as an app in the apps page (v16's apps screen)
+add_to_apps_screen = [
+	{
+		"name": app_name,
+		# Drawn in a 54x54 box on the apps screen, which is why the artwork is square.
+		"logo": app_logo_url,
+		"title": app_title,
+		# The tile opens the app's workspace (``<module>/workspace/``), which carries the tracker
+		# and the module's other screens. The sidebar shipped beside it is what the desk shows
+		# while the user is inside the app.
+		"route": "/desk/inventory-management-extension",
+		# Queue it with the other business apps, ahead of the framework tile (which sorts last).
+		"sequence_id": 60,
+	}
+]
 
 # Includes in <head>
 # ------------------
@@ -163,7 +175,16 @@ fixtures= [
 # ------------
 
 # before_install = "inventory_management_extension.install.before_install"
-# after_install = "inventory_management_extension.install.after_install"
+
+# A `Desktop Icons`-mode site only seeds an app's `Desktop Icon` row once, when the app is
+# installed, so a site installed before this app named any artwork keeps a blank tile. This
+# repairs (or creates) the row on every install and migrate. See setup/desktop_icon.py.
+after_install = [
+	"inventory_management_extension.setup.desktop_icon.sync_inventory_management_extension_desktop_icon"
+]
+after_migrate = [
+	"inventory_management_extension.setup.desktop_icon.sync_inventory_management_extension_desktop_icon"
+]
 
 # Uninstallation
 # ------------
@@ -257,6 +278,13 @@ doc_events = {
     "Pick List": {
         "on_submit": "inventory_management_extension.inventory_management_extension.controllers.pick_list.before_submit",
         "before_save": "inventory_management_extension.inventory_management_extension.controllers.pick_list.before_save",
+    },
+    "Desktop Settings": {
+        # Switching the desk to the `Desktop Icons` grid is what makes a site have one, and core
+        # seeds it from a job that can stop before it reaches this app. This puts the app's row
+        # and its place in the layouts users already saved on the same save, so the tile is on
+        # the grid the moment the switch lands. See setup/desktop_icon.py.
+        "on_update": "inventory_management_extension.setup.desktop_icon.sync_on_desktop_settings_update",
     },
 }
 
